@@ -1,0 +1,36 @@
+[Unit]
+Description=HomeguardGuard Failover Monitor
+Documentation=https://github.com/GetFoolish/homeguard
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+User=root
+Group=root
+
+# Working directory
+WorkingDirectory=/opt/homeguard
+
+# Execute the failover monitor script
+ExecStart=/opt/homeguard/scripts/monitor-failover.sh
+
+# Restart policy
+Restart=always
+RestartSec=10
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=homeguard-failover
+
+# Security settings
+# Note: We need privileged access for iptables manipulation
+NoNewPrivileges=false
+
+# Environment
+Environment="PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+[Install]
+WantedBy=multi-user.target

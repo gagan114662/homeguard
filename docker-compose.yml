@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  homeguard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: homeguard
+    image: homeguard:latest
+
+    # Network mode: host allows container to access host network interfaces
+    network_mode: host
+
+    # Required for iptables manipulation
+    privileged: true
+
+    # Capabilities needed for network control
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+
+    # Environment variables
+    environment:
+      - PYTHONUNBUFFERED=1
+      - GIT_AUTO_UPDATE=true
+      - GIT_BRANCH=main
+      - LOG_LEVEL=INFO
+
+    # Volume mounts
+    volumes:
+      # Application code (for development and auto-update)
+      - ./src:/app/src:ro
+      - ./scripts:/app/scripts:ro
+      - ./totp_secrets.json:/app/totp_secrets.json:ro
+
+      # Configuration persistence
+      - homeguard-config:/etc/homeguard
+
+      # Database persistence
+      - homeguard-data:/app/data
+
+      # Logs
+      - homeguard-logs:/var/log/homeguard
+
+      # Git repository for auto-updates
+      - ./.git:/app/.git:ro
+
+    # Restart policy
+    restart: unless-stopped
+
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+    # Logging
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  homeguard-config:
+    driver: local
+  homeguard-data:
+    driver: local
+  homeguard-logs:
+    driver: local

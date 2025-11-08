@@ -31,3 +31,8 @@ config.local.yaml
 
 # TOTP secrets (never commit these!)
 totp_secrets.json
+
+# Docker volumes and state
+data/
+volumes/
+/var/run/homeguard-failover-state
